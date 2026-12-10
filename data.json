@@ -1,0 +1,5 @@
+{
+  "course": "Web Programming",
+  "week": 14,
+  "topics": ["http", "fs", "dotenv"]
+}
