@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "grades": "node grades.js"
+    "grades": "node grades.js",
+    "ex1": "node ex1-sync-vs-async.js",
+    "ex2": "node ex2-exports.js",
+    "ex3": "node list-files.js"
   },
   "keywords": [],
   "author": "",
