@@ -86,7 +86,7 @@ async function students(req, res, id) {
 }
 
 async function serveStatic(res, pathname) {
-  const file = pathname === '/' ? 'index.html' : pathname.slice(1);
+  const file = pathname === '/grades' ? 'index.html' : pathname.slice(1);
   const full = path.join(__dirname, 'public', file);
   if (!full.startsWith(path.join(__dirname, 'public'))) return send(res, 404, 'Not Found');
   try {
@@ -103,7 +103,8 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, '');
 
-    // Week 14 routes
+    // Original Week 14 routes: / says Welcome, /time returns JSON, /data reads a file
+    if (req.method === 'GET' && pathname === '/') return send(res, 200, 'Welcome');
     if (req.method === 'GET' && pathname === '/time') return json(res, 200, { time: new Date().toISOString() });
     if (req.method === 'GET' && pathname === '/data') {
       return send(res, 200, await fs.readFile(path.join(__dirname, 'data.json'), 'utf8'), 'application/json');

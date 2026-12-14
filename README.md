@@ -15,11 +15,12 @@ npm run ex3        # exercise 3: list files and sizes
 
 ## Node.js server and Student Grades app
 
-Run `npm install` then `npm start` and open http://localhost:3000.
+Run `npm install` then `npm start` and open http://localhost:3000/grades for the app.
 
 | Request | What the server does |
 |---|---|
-| `GET /` | Student Grades web app (edit names and scores) |
+| `GET /` | `Welcome` |
+| `GET /grades` | Student Grades web app (edit names and scores) |
 | `GET /time` | Current time as JSON |
 | `GET /data` | Contents of `data.json` |
 | `GET /greet?name=Yorqin` | Reads the query string and replies `Hello, Yorqin!` |
