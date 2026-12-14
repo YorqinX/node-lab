@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Grades</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1b1f24}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:.5rem;border-bottom:1px solid #d0d7de;text-align:left}
+  input{padding:.4rem;font:inherit;border:1px solid #8c959f;border-radius:6px}
+  input.name{width:11rem} input.score{width:4rem}
+  button{padding:.4rem .8rem;font:inherit;border-radius:6px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer}
+  button.secondary{background:#fff;color:#1f6feb} button.danger{background:#b42318;border-color:#b42318}
+  .grade{font-weight:700} #msg{min-height:1.5rem;color:#b42318} form{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+</style>
+</head>
+<body>
+<h1>Student Grades</h1>
+<p>Edit a name or the three scores, then press Save. The average and grade are calculated by the Node.js server.</p>
+<p id="msg" role="alert"></p>
+<table>
+  <thead><tr><th>Name</th><th>Scores (0-100)</th><th>Average</th><th>Grade</th><th>Actions</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<h2>Add a student</h2>
+<form id="add">
+  <label>Name <input id="n" class="name" required></label>
+  <label>Scores <input id="s" placeholder="85, 90, 78" required></label>
+  <button>Add</button>
+</form>
+<script>
+const rows = document.getElementById('rows');
+const msg = document.getElementById('msg');
+const parse = (t) => t.split(',').map((x) => Number(x.trim())).filter((x) => x === x);
+
+async function api(url, method = 'GET', body) {
+  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+function show(error) { msg.textContent = error ? error.message : ''; }
+
+async function load() {
+  const list = await api('/api/students');
+  rows.innerHTML = '';
+  for (const s of list) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input class="name" aria-label="Name" value=""></td>
+      <td><input class="score" aria-label="Scores" style="width:10rem" value=""></td>
+      <td>${s.average}</td><td class="grade">${s.grade}</td>
+      <td><button>Save</button> <button class="danger">Delete</button></td>`;
+    const [nameIn, scoreIn] = tr.querySelectorAll('input');
+    nameIn.value = s.name; scoreIn.value = s.scores.join(', ');
+    const [save, del] = tr.querySelectorAll('button');
+    save.onclick = async () => {
+      try { await api(`/api/students/${s.id}`, 'PUT', { name: nameIn.value, scores: parse(scoreIn.value) }); show(); load(); } catch (e) { show(e); }
+    };
+    del.onclick = async () => { try { await api(`/api/students/${s.id}`, 'DELETE'); show(); load(); } catch (e) { show(e); } };
+    rows.appendChild(tr);
+  }
+}
+document.getElementById('add').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api('/api/students', 'POST', { name: document.getElementById('n').value, scores: parse(document.getElementById('s').value) });
+    e.target.reset(); show(); load();
+  } catch (err) { show(err); }
+};
+load().catch(show);
+</script>
+</body>
+</html>

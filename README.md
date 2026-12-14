@@ -12,3 +12,21 @@ npm run ex3        # exercise 3: list files and sizes
 
 - [Practice exercises](exercises.md)
 - [Terminal output](OUTPUT.md)
+
+## Node.js server and Student Grades app
+
+Run `npm install` then `npm start` and open http://localhost:3000.
+
+| Request | What the server does |
+|---|---|
+| `GET /` | Student Grades web app (edit names and scores) |
+| `GET /time` | Current time as JSON |
+| `GET /data` | Contents of `data.json` |
+| `GET /greet?name=Yorqin` | Reads the query string and replies `Hello, Yorqin!` |
+| `POST /echo` | Reads the JSON body and sends it back |
+| `GET /api/students` | List students with average and grade |
+| `POST /api/students` | Add a student `{ name, scores }` |
+| `PUT /api/students/:id` | Edit a student's name and scores |
+| `DELETE /api/students/:id` | Remove a student |
+
+Invalid input returns `400`, unknown students `404`. Changes are saved to `students.json`. `render.yaml` lets the app be deployed on Render.
